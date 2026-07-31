@@ -156,7 +156,8 @@ fi
 sub=$1
 fn=T01_${sub}_CT.nii
 
-${SDIR}/rastransform.py vox_coords.txt ${fn}.gz electrode_coordinates.csv
+"${IMG_PYTHON:-/usr/global/ubuntu/miniforge3/25.3.1/envs/workshop_311_rhino2b/bin/python}" \
+  ${SDIR}/rastransform.py vox_coords.txt ${fn}.gz electrode_coordinates.csv
 
 
 # Generate coordinates from voxel labels -- not doing this
