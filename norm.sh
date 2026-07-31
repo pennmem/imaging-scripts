@@ -1,7 +1,12 @@
 #!/bin/bash
-#$ -S /bin/bash
 #./ProcessADNISubject.sh $OUTDIR/../../${tp}_${sub}_mprage.nii.gz $OUTDIR/ $sub
 set -x
+
+# ITK otherwise defaults to one thread per hardware core, ignoring the job's
+# cgroup. Match the allocation instead.
+NTHREADS="${SLURM_CPUS_PER_TASK:-1}"
+export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS="$NTHREADS"
+export OMP_NUM_THREADS="$NTHREADS"
 
 sub=$1
 FILE=$PWD/T00_${sub}_mprage.nii.gz

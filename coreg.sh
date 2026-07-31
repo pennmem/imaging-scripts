@@ -26,6 +26,13 @@ fi
 
 export ANTSPATH=~sudas/bin/ants/
 export PATH=~sudas/bin:$PATH
+
+# ITK otherwise defaults to one thread per hardware core, ignoring the job's
+# cgroup. Match the allocation instead.
+NTHREADS="${SLURM_CPUS_PER_TASK:-1}"
+export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS="$NTHREADS"
+export OMP_NUM_THREADS="$NTHREADS"
+
 reg=${ANTSPATH}antsRegistration
 dim=3
 segtype=corr_nogray
