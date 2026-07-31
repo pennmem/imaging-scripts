@@ -2,18 +2,8 @@
 #$ -S /bin/bash
 # set -x
 
-mail_result() {
-    if [ $? == 0 ] ;then
-      result='was successful'
-    else
-       result='failed'
-    fi
-    message="Whole-brain segmentation for subject ${1} ${result}"
-    echo $message | mail -s "Whole-brain segmentation Completed" ${2}
-}
-
 usage(){
-    echo Usage: $0 [-M email_address] SubjectID [brain]
+    echo Usage: $0 SubjectID [brain]
     exit 1
 }
 if [ -z $RAMROOT ]; then
@@ -25,18 +15,11 @@ if [ $# -lt 1 ]; then
   usage
 fi
 
-while getopts ":M:h" opt; do
+while getopts ":h" opt; do
     case ${opt} in
-    M )
-        shift $((OPTIND-1))
-        mail_str="mail_result ${1} ${OPTARG}"
-        ;;
     h ) usage;;
-    \? )
-        mail_str=''
-        ;;
-    \: ) mail_str=''
-    ;;
+    \? ) ;;
+    \: ) ;;
     esac
 done
 
@@ -83,8 +66,7 @@ for ((i=0;i<${#IDS[*]};i++)); do
     mkdir -p $subdir/${TP}_${id}_mprage/dump
     mkdir -p $subdir/${TP}_${id}_mprage${suff}/dump
 
-    { $AHEAD_ROOT/bin/hippo_seg_WholeBrain_itkv4_v3.sh $subdir $subdir  $MPRAGE_PREF  $AHEAD_ROOT/data/WholeBrain${atlassuff} 0;\
-     eval ${mail_str}; } &
+    $AHEAD_ROOT/bin/hippo_seg_WholeBrain_itkv4_v3.sh $subdir $subdir  $MPRAGE_PREF  $AHEAD_ROOT/data/WholeBrain${atlassuff} 0 &
 
     #  qsub -l h_vmem=10.1G,s_vmem=10G -j y -o $subdir/${TP}_${i}_mprage/dump -V -N ah"$(echo ${i} | sed -e 's/_S_//g')" \
 # /home/srdas/bin/ahead_joint/turnkey/bin/hippo_seg_WholeBrain_itkv4_v3.sh $subdir $subdir  ${TP}_${i}_mprage  /home/srdas/bin/ahead_joint/turnkey/data/WholeBrain 1 &

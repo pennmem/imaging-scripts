@@ -1,18 +1,8 @@
 #!/bin/bash 
 # set -x
 
-mail_result() {
-    if [ $? == 0 ] ;then
-      result='was successful'
-    else
-       result='failed'
-    fi
-    message="MTL segmentation for subject ${1} ${result}"
-    echo $message | mail -s "MTL segmentation Completed" -r ${USER}@rhino2.psych.upenn.edu ${2}
-}
-
 usage () {
-  echo Usage: $0 [-M email_address] SubjectID
+  echo Usage: $0 SubjectID
 
 }
 if [ -z $RAMROOT ]; then
@@ -25,12 +15,9 @@ if [ $# -lt 1 ]; then
   exit 1
 fi
 
-while getopts ":M:h" opt; do
+while getopts ":h" opt; do
     case ${opt} in
-    M )
-        shift $((OPTIND-1))
-        mail_str="mail_result ${1} ${OPTARG}"
-        ;;
+    h ) usage; exit 0;;
     \?) ;;
     \:) ;;
     esac
@@ -80,7 +67,7 @@ for ((i=0;i<${#IDS[*]};i++)); do
 #     qsub -q RAM.q -j y -o $WDIR/dump -cwd -V -N ad"$(echo ${id} | sed -e 's/_S_//g')" \
       { $ASHS_ROOT/bin/ashs_main.sh \
         -Q -q "-q RAM.q -l h_vmem=10.1G,s_vmem=10G" \
-        -N -a $ATLAS -s 0-7 -d -T -I $id -g $MPRAGE -f $TSE -w $WDIR ; eval ${mail_str};} &
+        -N -a $ATLAS -s 0-7 -d -T -I $id -g $MPRAGE -f $TSE -w $WDIR ; } &
 
 # -N
 # -Q -q "-l h_vmem=7.1G,s_vmem=7G" \
