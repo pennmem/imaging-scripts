@@ -162,7 +162,10 @@ fn=T01_${sub}_CT.nii
 c3d ${fn}.gz -o ${fn}
 echo "x,y,z,t,label,mass,volume,count" > electrode_coordinates.csv
 MATLAB_ROOT=/usr/global/matlabR2011b
-#$ -v LM_LICENSE_FILE=/usr/global/lmgrd-R2015a/licenses/network.lic.rhino2
+# NB: this line used to be "#$ -v LM_LICENSE_FILE=..." but was already inert
+# under SGE, which only parses #$ directives in the leading comment block --
+# this sits 160 lines into executable code. MATLAB has been finding its licence
+# some other way. If it stops doing so, make this a real export.
 $MATLAB_ROOT/bin/matlab $MATOPT -nodisplay <<MAT
   addpath ~sudas/bin/spm5
   addpath ~sudas/bin/localization/matlab

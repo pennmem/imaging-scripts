@@ -149,8 +149,12 @@ for ((i=0;i<${#elnames[*]};i++)); do
 
 done
 
-if [ -z ${SDIR} ]; then
-    SDIR=$(dirname $0 )
+# Do not fall back to $(dirname $0): inside a batch job $0 is sbatch's spool
+# copy of this script (/var/spool/slurm/job<N>/slurm_script), so the fallback
+# silently points at the wrong directory. runpipeline.sh exports SDIR.
+if [ -z "${SDIR:-}" ]; then
+    echo "SDIR is not set. Run this via runpipeline.sh, or export SDIR=/path/to/imaging-scripts" >&2
+    exit 1
 fi
 
 sub=$1

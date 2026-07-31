@@ -1,5 +1,10 @@
 # Walk along the contacts of an electrode to estimate proportion of
 # subregions traversed
+
+# c3d lives here. This used to be inherited from the submitting shell via
+# "qsub -V"; declare it so the script does not depend on the caller's PATH.
+export PATH=~sudas/bin:$PATH
+
 id=$(basename $PWD)
 segmtl=T00_${id}_segmentation.nii.gz
 snapmtlfn=../snaplabels.txt
