@@ -404,9 +404,11 @@ c3d $CH2 -scale 0 -landmarks-to-spheres oldmni.txt 3 -o oldmni_electrodelabels.n
 c3d $CH2 -scale 0 -landmarks-to-spheres newmni.txt 3 -o newmni_electrodelabels.nii.gz
 COMMMM
 
-if [ -z $TMPDIR ]; then
-  TMPDIR=$(mktemp -d)
-fi
+# NB: do not touch $TMPDIR here. Under SGE it was a private per-job directory,
+# so the old "mktemp if unset; rm -rf at the end" pattern was harmless. Under
+# SLURM $TMPDIR is /tmp (inherited via --export=ALL), so the guard never fired
+# and the trailing "rm -rf $TMPDIR" was an rm -rf /tmp. The only code that used
+# $TMPDIR is the disabled NODIL block below, so both have been removed.
 :<<'NODIL'
 if [ ! -f T01_${sub}_electrodelabels_alldilated.nii.gz ]; then
 
@@ -423,5 +425,3 @@ c3d $TMPDIR/T01_${sub}_electrodelabels_01.nii.gz $xx -o T01_${sub}_electrodelabe
 
 fi
 NODIL
-
-rm -rf $TMPDIR
