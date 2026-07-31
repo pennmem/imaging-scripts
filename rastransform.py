@@ -61,6 +61,7 @@ def make_parser():
 
 if __name__ == "__main__":
     args = make_parser().parse_args()
+
     write_electrode_coordinates(args.vox_coords_file,args.nifti_file,
                                 args.electrode_coords_file)
 
